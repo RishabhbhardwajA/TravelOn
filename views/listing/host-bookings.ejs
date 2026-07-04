@@ -176,11 +176,10 @@
         </div>
 
         <% const now=new Date(); const pending=bookings.filter(b=> b.status === 'pending');
-            const upcoming = bookings.filter(b => b.status === 'confirmed' && new Date(b.checkIn) > now);
-            const completed = bookings.filter(b => new Date(b.checkOut) < now || b.status==='completed' ); const
-                totalEarnings=bookings.filter(b=> b.status === 'confirmed' || b.status === 'completed').reduce((sum, b)
-                => sum + b.totalPrice, 0);
-                %>
+            const upcoming = bookings.filter(b => b.status === 'confirmed' && b.checkIn && new Date(b.checkIn) > now);
+            const completed = bookings.filter(b => (b.checkOut && new Date(b.checkOut) < now) || b.status==='completed' ); 
+            const totalEarnings=bookings.filter(b=> b.status === 'confirmed' || b.status === 'completed').reduce((sum, b) => sum + (b.totalPrice || 0), 0);
+        %>
 
                 <!-- Stats -->
                 <div class="stats-grid">
@@ -253,17 +252,16 @@
                                                     <%= b.listing ? b.listing.title : 'N/A' %>
                                                 </strong></td>
                                             <td><span class="guest-avatar">
-                                                    <%= b.guest ? b.guest.username.charAt(0).toUpperCase() : '?' %>
+                                                    <%= b.guest && b.guest.username ? b.guest.username.charAt(0).toUpperCase() : '?' %>
                                                 </span>
-                                                <%= b.guest ? b.guest.username : 'Unknown' %>
+                                                <%= b.guest && b.guest.username ? b.guest.username : 'Unknown' %>
                                             </td>
                                             <td>
-                                                <%= new Date(b.checkIn).toLocaleDateString("en-IN", {day: "numeric" ,
-                                                    month: "short" }) %> - <%= new
-                                                        Date(b.checkOut).toLocaleDateString("en-IN", {day: "numeric" ,
-                                                        month: "short" }) %>
+                                                <%= b.checkIn ? new Date(b.checkIn).toLocaleDateString("en-IN", {day: "numeric" ,
+                                                    month: "short" }) : 'N/A' %> - <%= b.checkOut ? new Date(b.checkOut).toLocaleDateString("en-IN", {day: "numeric" ,
+                                                        month: "short" }) : 'N/A' %>
                                             </td>
-                                            <td><strong>₹<%= b.totalPrice.toLocaleString("en-IN") %></strong></td>
+                                            <td><strong>₹<%= (b.totalPrice || 0).toLocaleString("en-IN") %></strong></td>
                                             <td><span class="status-badge status-confirmed">CONFIRMED</span></td>
                                         </tr>
                                         <% }); %>
@@ -298,15 +296,14 @@
                                                 <%= b.listing ? b.listing.title : 'N/A' %>
                                             </td>
                                             <td>
-                                                <%= b.guest ? b.guest.username : 'Unknown' %>
+                                                <%= b.guest && b.guest.username ? b.guest.username : 'Unknown' %>
                                             </td>
                                             <td>
-                                                <%= new Date(b.checkIn).toLocaleDateString("en-IN", {day: "numeric" ,
-                                                    month: "short" }) %> - <%= new
-                                                        Date(b.checkOut).toLocaleDateString("en-IN", {day: "numeric" ,
-                                                        month: "short" }) %>
+                                                <%= b.checkIn ? new Date(b.checkIn).toLocaleDateString("en-IN", {day: "numeric" ,
+                                                    month: "short" }) : 'N/A' %> - <%= b.checkOut ? new Date(b.checkOut).toLocaleDateString("en-IN", {day: "numeric" ,
+                                                        month: "short" }) : 'N/A' %>
                                             </td>
-                                            <td>₹<%= b.totalPrice.toLocaleString("en-IN") %>
+                                            <td>₹<%= (b.totalPrice || 0).toLocaleString("en-IN") %>
                                             </td>
                                             <td><span class="status-badge status-pending">PENDING</span></td>
                                         </tr>
@@ -342,16 +339,15 @@
                                                 <%= b.listing ? b.listing.title : 'N/A' %>
                                             </td>
                                             <td>
-                                                <%= b.guest ? b.guest.username : 'Unknown' %>
+                                                <%= b.guest && b.guest.username ? b.guest.username : 'Unknown' %>
                                             </td>
                                             <td>
-                                                <%= new Date(b.checkIn).toLocaleDateString("en-IN", {day: "numeric" ,
-                                                    month: "short" }) %> - <%= new
-                                                        Date(b.checkOut).toLocaleDateString("en-IN", {day: "numeric" ,
-                                                        month: "short" }) %>
+                                                <%= b.checkIn ? new Date(b.checkIn).toLocaleDateString("en-IN", {day: "numeric" ,
+                                                    month: "short" }) : 'N/A' %> - <%= b.checkOut ? new Date(b.checkOut).toLocaleDateString("en-IN", {day: "numeric" ,
+                                                        month: "short" }) : 'N/A' %>
                                             </td>
                                             <td><strong style="color: #28a745;">₹<%=
-                                                        b.totalPrice.toLocaleString("en-IN") %></strong></td>
+                                                        (b.totalPrice || 0).toLocaleString("en-IN") %></strong></td>
                                             <td><span class="status-badge status-completed">COMPLETED</span></td>
                                         </tr>
                                         <% }); %>

@@ -13,11 +13,12 @@ const userSchema = new Schema({
     type: String,
     required: true,
   },
-  wishlist: [{
-    type: Schema.Types.ObjectId,
-    ref: "Listing"
-  }]
+  wishlist: {
+    type: [{ type: Schema.Types.ObjectId, ref: "Listing" }],
+    default: []   // IMPORTANT
+  }
 });
+
 
 // अब यहाँ सही function पास होगा
 userSchema.plugin(passportLocalMongoose);

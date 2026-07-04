@@ -18,28 +18,29 @@
             <% } else { %>
                 <div class="row row-cols-lg-4 row-cols-md-3 row-cols-sm-2 row-cols-1 g-4">
                     <% for(let listing of wishlist) { %>
-                        <div class="col listing-card">
-                            <a href="/listings/<%= listing._id %>" class="listing-link">
-                                <div class="card-img-container">
-                                    <img src="<%= listing.image.url %>" class="card-img-top" alt="<%= listing.title %>">
-                                    <button class="wishlist-heart wishlisted" data-listing-id="<%= listing._id %>"
-                                        title="Remove from wishlist">
-                                        <i class="fas fa-heart"></i>
-                                    </button>
-                                </div>
-                                <div class="card-body">
-                                    <p class="card-text">
-                                        <b>
-                                            <%= listing.title %>
-                                        </b> <br>
-                                        &#8377;<%= listing.price.toLocaleString("en-IN") %> / night<br>
-                                            <span class="text-muted">
-                                                <%= listing.location %>, <%= listing.country %>
-                                            </span>
-                                    </p>
-                                </div>
-                            </a>
-                        </div>
+                       <div class="col listing-card">
+    <div class="card-img-container">
+        <a href="/listings/<%= listing._id %>" class="listing-link">
+            <img src="<%= listing.image.url %>" class="card-img-top" alt="<%= listing.title %>">
+        </a>
+        <button class="wishlist-heart wishlisted"
+                data-listing-id="<%= listing._id %>"
+                title="Remove from wishlist">
+            <i class="fas fa-heart"></i>
+        </button>
+    </div>
+
+    <div class="card-body">
+        <p class="card-text">
+            <b><%= listing.title %></b> <br>
+            &#8377;<%= listing.price.toLocaleString("en-IN") %> / night<br>
+            <span class="text-muted">
+                <%= listing.location %>, <%= listing.country %>
+            </span>
+        </p>
+    </div>
+</div>
+
                         <% } %>
                 </div>
                 <% } %>
@@ -108,3 +109,51 @@
             box-shadow: 0 4px 15px rgba(255, 56, 92, 0.4);
         }
     </style>
+    <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const heartButtons = document.querySelectorAll('.wishlist-heart');
+
+    heartButtons.forEach(btn => {
+      btn.addEventListener('click', async function (e) {
+        e.preventDefault();
+        e.stopPropagation(); // agar kisi anchor ke upar ho to bhi redirect na ho
+
+        const listingId = this.dataset.listingId;
+
+        try {
+          const res = await fetch(`/listings/${listingId}/wishlist`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+          });
+
+          const data = await res.json();
+          console.log("Wishlist toggle from wishlist page:", data);
+
+          if (!data.success) {
+            alert(data.message || "Could not update wishlist");
+            return;
+          }
+
+          // Agar remove hua to card DOM se hata do
+          if (data.action === 'removed') {
+            const card = this.closest('.col');
+            if (card) card.remove();
+
+            // Count update karo
+            const counter = document.querySelector('.wishlist-header p');
+            if (counter) {
+              const current = parseInt(counter.innerText) || 1;
+              const next = Math.max(current - 1, 0);
+              counter.innerText = `${next} saved listings`;
+            }
+
+            // Agar sab remove ho gaye to empty state dikha sakte ho (optional)
+          }
+        } catch (err) {
+          console.error("Wishlist error on wishlist page:", err);
+          alert("Wishlist update failed. Check console.");
+        }
+      });
+    });
+  });
+</script>

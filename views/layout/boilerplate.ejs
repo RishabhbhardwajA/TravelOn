@@ -148,22 +148,8 @@
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 });
 
-                // Category Scroll
-                const filtersContainer = document.querySelector('.filters');
-                const scrollLeftBtn = document.querySelector('.scroll-left');
-                const scrollRightBtn = document.querySelector('.scroll-right');
+                // Category Scroll (handled in index.ejs)
 
-                if (scrollLeftBtn && filtersContainer) {
-                    scrollLeftBtn.addEventListener('click', () => {
-                        filtersContainer.scrollBy({ left: -200, behavior: 'smooth' });
-                    });
-                }
-
-                if (scrollRightBtn && filtersContainer) {
-                    scrollRightBtn.addEventListener('click', () => {
-                        filtersContainer.scrollBy({ left: 200, behavior: 'smooth' });
-                    });
-                }
             </script>
 </body>
 
