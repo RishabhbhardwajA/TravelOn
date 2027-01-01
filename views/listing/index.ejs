@@ -52,19 +52,7 @@
   </div>
   <div class="hg-grid">
     <% for (const stay of list) { %>
-      <article>
-        <a href="/listings/<%= stay._id %>">
-          <img src="<%= stay.image.url %>" alt="" loading="lazy">
-          <div><strong><%= stay.title %></strong><small><%= stay.avgRating > 0 ? '★ ' + stay.avgRating : '' %></small></div>
-          <span><%= [stay.location,stay.country].filter(Boolean).join(', ') %></span>
-          <b data-price="<%= stay.price %>">₹<%= stay.price.toLocaleString('en-IN') %></b> / night
-        </a>
-        <% if (typeof currUser !== 'undefined' && currUser) { %>
-          <button class="hg-glass" aria-label="Save to wishlist" aria-pressed="<%= userWishlist.includes(String(stay._id)) %>"><i class="fas fa-heart"></i></button>
-        <% } else { %>
-          <a class="hg-glass" href="/login" aria-label="Log in to save stay"><i class="far fa-heart"></i></a>
-        <% } %>
-      </article>
+      <%- include('../include/stay-card', {stay, saved: userWishlist.includes(String(stay._id))}) %>
     <% } %>
   </div>
   <% if (!list.length) { %><p>No stays in this price range. Try a wider range.</p><% } %>

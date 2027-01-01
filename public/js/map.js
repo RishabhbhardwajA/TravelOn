@@ -18,10 +18,10 @@ document.addEventListener('DOMContentLoaded', () => {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
 
-    // Custom Red Icon (using FontAwesome to avoid broken images)
-    const redIcon = L.divIcon({
+    // Custom stay marker (using FontAwesome to avoid broken images)
+    const stayIcon = L.divIcon({
         className: 'custom-div-icon',
-        html: "<div style='background-color:#FF385C; width: 30px; height: 30px; border-radius: 50%; border: 2px solid white; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.3);'><i class='fas fa-home' style='color: white; font-size: 14px;'></i></div>",
+        html: "<div style='background-color:var(--hg-clay); width: 30px; height: 30px; border-radius: 50%; border: 2px solid white; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.3);'><i class='fas fa-home' style='color: white; font-size: 14px;'></i></div>",
         iconSize: [30, 30],
         iconAnchor: [15, 15],
         popupAnchor: [0, -20]
@@ -43,15 +43,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     map.setView([lat, lon], 13);
 
                     // Add Marker
-                    L.marker([lat, lon], { icon: redIcon })
+                    L.marker([lat, lon], { icon: stayIcon })
                         .addTo(map)
                         .bindPopup(`<b>${listingLocation}</b><br>Exact location provided after booking.`)
                         .openPopup();
 
                     // Add Privacy Circle (Approximate Area)
                     L.circle([lat, lon], {
-                        color: '#FF385C',
-                        fillColor: '#FF385C',
+                        color: 'var(--hg-clay)',
+                        fillColor: 'var(--hg-clay)',
                         fillOpacity: 0.2,
                         radius: 500
                     }).addTo(map);

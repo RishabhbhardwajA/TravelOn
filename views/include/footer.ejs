@@ -6,7 +6,7 @@
             <!-- Brand Section -->
             <div class="footer-brand-section">
                 <div class="footer-logo">
-                    <img src="/images/logo.png" alt="TravelOn" class="footer-logo-img">
+                    <%- include('brand') %>
                 </div>
                 <p class="footer-tagline">Discover extraordinary places to stay around the world. Your next adventure
                     awaits.</p>
@@ -109,16 +109,6 @@
         align-items: center;
         gap: 0.75rem;
         margin-bottom: 1rem;
-    }
-
-    .footer-logo-img {
-        height: 70px;
-        transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        filter: brightness(1.1);
-    }
-
-    .footer-logo-img:hover {
-        transform: rotate(720deg);
     }
 
     .footer-tagline {

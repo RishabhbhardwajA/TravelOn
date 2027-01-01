@@ -1,7 +1,5 @@
 <nav class="hg-nav <%= (typeof isExplore !== 'undefined' && isExplore) ? 'hg-overlay' : '' %>" aria-label="Main">
-  <a class="hg-brand" href="/listings">
-    <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M1 19 9 5l8 14H1Zm11-9 3-5 8 14h-3M6 19l3-5 3 5"/></svg>TravelOn
-  </a>
+  <%- include('brand') %>
   <% if (!(typeof isExplore !== 'undefined' && isExplore)) { %><%- include('search') %><% } %>
   <a class="hg-explore" href="/listings">Explore</a>
   <a href="/listings/wishlist" aria-label="Wishlist"><i class="far fa-heart"></i> <span>Wishlist</span></a>

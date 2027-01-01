@@ -31,6 +31,11 @@
   tax.onchange = () => grid.querySelectorAll('[data-price]').forEach(formatPrice);
   tax.onchange();
 
+  function setSaved(button, saved) {
+    button.setAttribute('aria-pressed', saved);
+    button.setAttribute('aria-label', saved ? 'Remove from wishlist' : 'Save to wishlist');
+  }
+
   grid.addEventListener('click', async event => {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
@@ -40,7 +45,7 @@
       const response = await fetch(url + '/wishlist', {method: 'POST'});
       const data = await response.json();
       if (!data.success) throw new Error();
-      button.setAttribute('aria-pressed', data.action === 'added');
+      setSaved(button, data.action === 'added');
       status.textContent = '';
     } catch {
       status.textContent = 'Could not update wishlist. Please try again.';
@@ -69,7 +74,8 @@
     const button = card.querySelector('button');
     if (button) {
       button.disabled = false;
-      button.setAttribute('aria-pressed', wishlist.includes(stay._id));
+      button.dataset.listingId = stay._id;
+      setSaved(button, wishlist.includes(stay._id));
     }
     return card;
   }
