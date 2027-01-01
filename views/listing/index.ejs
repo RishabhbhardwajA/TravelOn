@@ -1,6 +1,12 @@
 <% layout("/layout/boilerplate") %>
 <%
   const active = Object.values(filters).some(Boolean);
+  const icons = {
+    '': 'grip', Trending: 'fire', Rooms: 'bed', Iconic: 'landmark',
+    Mountains: 'mountain', Castles: 'chess-rook', Pools: 'water',
+    Camping: 'campground', Farms: 'wheat-awn', Arctic: 'snowflake',
+    Domes: 'igloo', Boats: 'sailboat'
+  };
   function categoryLink(value) {
     const params = new URLSearchParams();
     for (const [key, item] of Object.entries({...filters, category:value})) {
@@ -32,7 +38,9 @@
       <button aria-label="Previous categories" data-scroll="-1">‹</button>
       <div class="hg-track">
         <% for (const value of ['', ...categories]) { %>
-          <a href="<%= categoryLink(value) %>" <%= (filters.category || '') === value ? 'aria-current=page' : '' %>><%= value || 'All stays' %></a>
+          <a href="<%= categoryLink(value) %>" <%= (filters.category || '') === value ? 'aria-current=page' : '' %>>
+            <i class="fas fa-<%= icons[value] || 'house' %>" aria-hidden="true"></i><%= value || 'All stays' %>
+          </a>
         <% } %>
       </div>
       <button aria-label="Next categories" data-scroll="1">›</button>
@@ -48,7 +56,7 @@
         <button class="hg-solid">Show stays</button>
       </form>
     </details>
-    <label class="hg-taxes"><input type="checkbox"> Include taxes</label>
+    <label class="hg-taxes"><input type="checkbox" role="switch"> Include taxes</label>
   </div>
   <div class="hg-grid">
     <% for (const stay of list) { %>
@@ -59,4 +67,5 @@
   <p role="status" id="hg-status"></p>
   <% if (hasMore) { %><button id="hg-more" class="hg-solid">Load more stays</button><% } %>
 </main>
+<script src="/js/stay-preview.js" defer></script>
 <script src="/js/stays.js" defer></script>

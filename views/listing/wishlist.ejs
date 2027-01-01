@@ -19,9 +19,10 @@
           <% } %>
         </div>
     </div>
+    <script src="/js/stay-preview.js" defer></script>
     <script>
   document.addEventListener('DOMContentLoaded', function () {
-    const heartButtons = document.querySelectorAll('.hg-grid button');
+    const heartButtons = document.querySelectorAll('.hg-grid button[data-listing-id]');
 
     heartButtons.forEach(btn => {
       btn.addEventListener('click', async function (e) {

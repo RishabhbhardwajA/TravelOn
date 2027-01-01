@@ -37,7 +37,7 @@
   }
 
   grid.addEventListener('click', async event => {
-    const button = event.target.closest('button');
+    const button = event.target.closest('button[data-listing-id]');
     if (!button || button.disabled) return;
     button.disabled = true;
     try {
@@ -56,13 +56,15 @@
 
   const more = document.querySelector('#hg-more');
   if (!more) return;
+  // Keep newly loaded cards independent of the first card's preview and wishlist state.
+  const cardTemplate = grid.firstElementChild.cloneNode(true);
   let page = 1;
   const observer = new IntersectionObserver(entries => {
     if (entries[0].isIntersecting) loadMore();
   }, { rootMargin: '160px' });
 
   function makeCard(stay, wishlist) {
-    const card = grid.firstElementChild.cloneNode(true);
+    const card = cardTemplate.cloneNode(true);
     card.querySelector('a').href = '/listings/' + encodeURIComponent(stay._id);
     card.querySelector('img').src = stay.image.url;
     card.querySelector('strong').textContent = stay.title;
@@ -71,7 +73,7 @@
     const price = card.querySelector('b');
     price.dataset.price = stay.price;
     formatPrice(price);
-    const button = card.querySelector('button');
+    const button = card.querySelector('button[data-listing-id]');
     if (button) {
       button.disabled = false;
       button.dataset.listingId = stay._id;

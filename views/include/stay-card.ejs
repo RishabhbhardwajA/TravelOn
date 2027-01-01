@@ -1,6 +1,9 @@
 <article>
-  <a href="/listings/<%= stay._id %>">
-    <img src="<%= stay.image.url %>" alt="" loading="lazy">
+  <a class="hg-stay-link" href="/listings/<%= stay._id %>">
+    <div class="hg-media">
+      <img src="<%= stay.image.url %>" alt="" loading="lazy">
+      <em>View stay <i class="fas fa-arrow-right" aria-hidden="true"></i></em>
+    </div>
     <div class="hg-details">
       <div class="hg-title">
         <strong><%= stay.title %></strong>
@@ -15,4 +18,8 @@
   <% } else { %>
     <a class="hg-glass" href="/login" aria-label="Log in to save stay"><i class="far fa-heart"></i></a>
   <% } %>
+  <button type="button" class="hg-preview" aria-label="Preview photo" aria-expanded="false" hidden>
+    <i class="fas fa-expand" aria-hidden="true"></i>
+    <i class="fas fa-xmark" aria-hidden="true"></i>
+  </button>
 </article>
