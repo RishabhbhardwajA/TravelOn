@@ -67,7 +67,9 @@ module.exports.listingsRoute = async (req, res) => {
 
   res.render("listing/index.ejs", {
     list,
-    category: CATEGORIES,
+    isExplore: true,
+    categories: CATEGORIES,
+    filters: { q, category, minPrice, maxPrice },
     userWishlist,
     fullWidth: true,
     hasMore,

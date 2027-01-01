@@ -1,0 +1,10 @@
+<form class="hg-search hg-glass" role="search" action="/listings#stays">
+  <i class="fas fa-location-dot"></i>
+  <input id="desktopSearchInput" type="search" name="q" aria-label="Search destinations or stays"
+         placeholder="Search destinations or stays" value="<%= typeof filters !== 'undefined' && filters?.q || '' %>">
+  <% for (const key of ['category','minPrice','maxPrice']) { if (typeof filters !== 'undefined' && filters?.[key]) { %>
+    <input type="hidden" name="<%= key %>" value="<%= filters[key] %>">
+  <% } } %>
+  <button type="button" id="desktopVoiceBtn" aria-label="Voice search"><i class="fas fa-microphone"></i></button>
+  <button class="hg-solid" aria-label="Search"><i class="fas fa-search"></i> <span>Search</span></button>
+</form>
