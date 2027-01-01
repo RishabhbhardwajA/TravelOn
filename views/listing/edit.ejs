@@ -61,15 +61,16 @@
                         style="width: 250px; height: 150px; object-fit: cover;">
                 </div>
                 <div class="mb-3">
-                    <label for="image" class="form-label">Image link:</label>
-                    <input type="file" value="<%=listing.image.url%>" name="listing[image]" id="" class="form-control">
+                    <label for="image" class="form-label">Replace gallery</label>
+                    <input type="file" multiple accept="image/jpeg,image/png,image/webp" name="listing[image]" id="image" class="form-control">
                 </div>
                 <div>
-                    <label for="loaction" class="form-label">Loaction:</label>
-                    <input type="text" name="listing[location]" required value="<%=listing.location%>"
+                    <label for="location" class="form-label">Location</label>
+                    <input type="text" id="location" name="listing[location]" required value="<%=listing.location%>"
                         class="form-control">
                     <div class="invalid-feedback">Enter a valid location</div>
                 </div>
+                <%- include('../include/property',{home:listing}) %>
                 <button class="btn btn-dark edit-btn mt-2">Save changes</button>
             </div>
         </div>

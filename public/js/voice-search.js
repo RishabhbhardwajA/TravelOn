@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const recognition = new SpeechRecognition();
 
     recognition.continuous = false; // Stop after one sentence
-    recognition.lang = 'en-US';
+    recognition.lang = localStorage.language==='hi'?'hi-IN':'en-US';
     recognition.interimResults = false;
 
     // Desktop Elements
@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Update appropriate input and submit
         if (desktopSearchInput) {
             desktopSearchInput.value = transcript;
-            desktopSearchInput.form.submit();
+            desktopSearchInput.form.requestSubmit();
         }
     };
 

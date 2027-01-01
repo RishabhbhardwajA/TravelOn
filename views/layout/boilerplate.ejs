@@ -24,12 +24,17 @@
     <!-- AOS - Animate On Scroll Library -->
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
-    <!-- Leaflet Maps -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+    <script src="/vendor/leaflet/leaflet.js"></script>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#794329">
+
+    <script src="/js/travel.js" defer></script>
+    <script src="/js/discover.js" defer></script>
     <link rel="stylesheet" href="/css/honey.css">
+    <link rel="stylesheet" href="/css/travel.css">
+    <link rel="stylesheet" href="/vendor/flatpickr/flatpickr.min.css">
+    <script src="/vendor/flatpickr/flatpickr.min.js"></script>
 </head>
 
 <body class="d-flex flex-column min-vh-100">
@@ -83,7 +88,7 @@
             <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
             <script>
                 // Initialize AOS
-                AOS.init({
+                window.AOS?.init({
                     duration: 800,
                     easing: 'ease-out-cubic',
                     once: true,

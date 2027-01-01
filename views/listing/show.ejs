@@ -29,11 +29,12 @@
             <img src="<%=listing.image.url%>" class="card-img-top show-image" alt="<%= listing.title %>">
             <div class="card-body">
                 <div class="hg-host">
-                    <strong>Hosted by <%= listing.owner ? listing.owner.username : 'TravelOn' %></strong>
-                    <span><b>₹<%= listing.price.toLocaleString('en-IN') %></b> / night</span>
+                    <strong><% if(listing.owner?.avatar){ %><img src="<%= listing.owner.avatar %>" width="38" height="38" style="border-radius:50%;object-fit:cover" alt=""><% } %> Hosted by <%= listing.owner ? listing.owner.username : 'TravelOn' %></strong>
+                    <span><b data-money="<%= listing.price %>">₹<%= listing.price.toLocaleString('en-IN') %></b> / night</span>
                 </div>
                 <p class="hg-place"><%= listing.location %>, <%= listing.country %></p>
                 <p><%= listing.description %></p>
+                <%- include('../include/details') %>
 
             </div>
         </div>
@@ -41,6 +42,11 @@
         <!-- Book Now Button for guests (not owner) -->
         <% if(!currUser || !listing.owner || !currUser._id.equals(listing.owner._id)) { %>
             <div class="col-12 col-md-8 offset-md-2 mt-3 mb-3">
+                <div class="tr-quote tr-panel">
+                  <h4>Check availability</h4>
+                  <div class="tr-pair"><label>Check-in<input id="arrival"></label><label>Check-out<input id="departure"></label></div>
+                  <p id="estimate" role="status"></p>
+                </div>
                 <a href="/bookings/<%= listing._id %>/book" class="btn book-now-main-btn">
                     <i class="fas fa-calendar-check"></i> Book Now
                 </a>
@@ -98,7 +104,7 @@
                                             <% for(let review of listing.review) { %>
                                                 <div class="card col-12 col-md-5 ms-md-3 mb-3 review-card">
                                                     <div class="card-body">
-                                                        <h5 class="card-title">@<%= review.author.username %>
+                                                        <h5 class="card-title">@<%= review.author?.username||'Traveler' %> <% if(review.verifiedBooking){ %><small>✓ Verified stay</small><% } %>
                                                         </h5>
                                                         <p class="starability-result card-text"
                                                             data-rating="<%= review.rating %>"></p>
@@ -123,13 +129,16 @@
                         <!-- Map Section -->
                         <div class="col-12 col-md-8 offset-md-2 mb-3">
                             <h3>Where you'll be</h3>
-                            <div id="map" class="map-container"></div>
+                            <div id="map" class="map-container" data-location="<%= listing.location %>" data-country="<%= listing.country %>" data-lat="<%= listing.latitude??'' %>" data-lng="<%= listing.longitude??'' %>"></div>
+                            <button class="tr-button" id="nearby">Nearby restaurants & attractions</button><div id="places"></div>
+                            <div id="recommend"></div>
                         </div>
 
                         <script>
-                            const listingLocation = "<%- listing.location %>";
-                            const listingCountry = "<%- listing.country %>";
+                            const listingLocation = document.querySelector("#map").dataset.location;
+                            const listingCountry = document.querySelector("#map").dataset.country;
                         </script>
+                        <script src="/js/checkout.js" defer></script>
                         <script src="/js/map.js"></script>
     </div>
     </div>

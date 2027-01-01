@@ -1,0 +1,25 @@
+<div class="tr-detail" data-stay="<%= listing.id %>" data-place="<%= listing.location %>">
+  <div class="tr-actions">
+    <button data-open="gallery" class="tr-button"><i class="fas fa-images"></i> Photos (<%= listing.photos.length||1 %>)</button>
+    <% if(currUser){ %>
+      <button class="tr-button" data-board="<%= listing.id %>">Add to board</button>
+      <button class="tr-button" data-watch="<%= listing.id %>" aria-pressed="<%= watching %>"><%= watching?'Stop price alerts':'Watch price' %></button>
+      <% if(listing.owner && String(listing.owner._id)!==String(currUser._id)){ %><a class="tr-button" href="/travel/messages/<%= listing.id %>/<%= listing.owner.id %>">Contact host</a><% } %>
+    <% } else { %><a href="/login" class="tr-button">Sign in to contact host</a><% } %>
+  </div>
+  <p><%= [listing.propertyType,listing.capacity&&listing.capacity+' guests',listing.bedrooms!=null&&listing.bedrooms+' bedrooms',listing.bathrooms!=null&&listing.bathrooms+' bathrooms',avgRating>0&&'★ '+avgRating].filter(Boolean).join(' · ') %></p>
+  <div class="tr-chips"><% for(const a of listing.amenities){ %><span><i class="fas fa-<%= travel.amenities[a]||'check' %>"></i> <%= a %></span><% } %></div>
+  <dialog id="gallery" class="tr-dialog">
+    <button class="tr-close" aria-label="Close">×</button>
+    <h3>Photo tour</h3>
+    <div class="tr-actions"><button class="tr-button" data-room="">All rooms</button>
+      <% for(const room of new Set(listing.photos.map(p=>p.room))){ %><button class="tr-button" data-room="<%= room %>"><%= room %></button><% } %>
+    </div>
+    <% for(const photo of listing.photos.length?listing.photos:[listing.image]){ %>
+      <figure data-space="<%= photo.room||'' %>"><button aria-label="Zoom photo"><img src="<%= photo.url %>" alt="<%= photo.room||listing.title %>" loading="lazy"></button><figcaption><%= photo.room||listing.title %></figcaption></figure>
+    <% } %>
+  </dialog>
+  <dialog id="choose-board" class="tr-dialog"><button class="tr-close" aria-label="Close">×</button><h3>Save to a trip</h3>
+    <div id="board-list" class="tr-actions"></div><%- include('new-board',{stay:listing.id}) %>
+  </dialog>
+</div>

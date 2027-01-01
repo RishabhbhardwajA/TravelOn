@@ -1,0 +1,38 @@
+<% layout('/layout/boilerplate') %>
+<main class="tr-page">
+  <h1>Host calendar</h1>
+  <div class="tr-actions"><a class="tr-button" href="/listings/new">New listing</a><a class="tr-button" href="/bookings/host-dashboard">All reservations</a></div>
+  <% if(!properties.length){ %><p>Create a listing to manage availability and rates.</p><% } %>
+  <% for(const s of properties){
+    const stays=bookings.filter(b=>String(b.listing)===s.id);
+    const earnings=Array.from({length:6},(_,i)=>{
+      const d=new Date(); d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-5+i);
+      return {label:d.toLocaleString('en',{month:'short',timeZone:'UTC'}),sum:stays.filter(b=>b.status!=='pending'&&!b.payment?.mock&&b.checkIn.toISOString().slice(0,7)===d.toISOString().slice(0,7)).reduce((n,b)=>n+b.totalPrice,0)};
+    });
+    const booked=stays.map(b=>({from:b.checkIn.toISOString().slice(0,10),to:b.checkOut.toISOString().slice(0,10),status:b.status}));
+  %>
+    <section class="tr-panel tr-host" data-booked="<%= JSON.stringify(booked) %>" data-blocked="<%= JSON.stringify(s.blocked) %>" data-rates="<%= JSON.stringify(s.specialRates) %>">
+      <a href="/listings/<%= s.id %>/edit">Edit stay →</a>
+      <h2><%= s.title %></h2>
+      <p>₹<%= s.price %> / night · <%= s.review.length %> reviews <%= s.review.length?' · ★ '+(s.review.reduce((n,r)=>n+r.rating,0)/s.review.length).toFixed(1):'' %></p>
+      <div class="tr-columns">
+        <div>
+          <label>Month<input type="month" value="<%= new Date().toISOString().slice(0,7) %>"></label>
+          <div class="tr-calendar"></div><p class="tr-occupancy"></p>
+          <p>Brown dates are booked, tan dates are pending, and crossed dates are blocked. A dot marks a custom rate.</p>
+        </div>
+        <div><h4>Booking value by arrival month</h4>
+          <% for(const m of earnings){ %><div class="tr-bar"><%= m.label %><progress max="<%= Math.max(1,...earnings.map(e=>e.sum)) %>" value="<%= m.sum %>"></progress> ₹<%= m.sum.toLocaleString('en-IN') %></div><% } %>
+          <p>Gross confirmed value in INR, excluding test orders.</p>
+          <h4>Next arrivals & departures</h4>
+          <% for(const b of booked.filter(b=>b.status==='confirmed'&&b.to>=new Date().toISOString().slice(0,10)).sort((a,b)=>a.from.localeCompare(b.from)).slice(0,5)){ %><p><%= b.from %> → <%= b.to %></p><% } %>
+        </div>
+      </div>
+      <form class="tr-actions" data-post="/travel/host/<%= s.id %>">
+        <label>First night<input name="start" type="date" required></label><label>Until (exclusive)<input name="end" type="date" required></label>
+        <label>Action<select name="action"><option value="block">Block nights</option><option value="unblock">Unblock</option><option value="price">Set special rate</option><option value="reset">Reset rate</option></select></label>
+        <label>Special rate ₹<input name="price" min="1" type="number"></label><button class="tr-button">Apply</button>
+      </form>
+    </section>
+  <% } %>
+</main>

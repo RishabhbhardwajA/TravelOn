@@ -8,6 +8,11 @@ const ListingSchema = new Schema({
     required: true,
   },
   description: String,
+  photos:[{url:String,filename:String,room:String}],
+  propertyType:String, capacity:Number, bedrooms:Number, bathrooms:Number,
+  amenities:[String], latitude:Number, longitude:Number,
+  blocked:[String], weekendPrice:Number, cleaningFee:Number,
+  specialRates:[{date:String,price:Number}],
 
   image: {
     url: {

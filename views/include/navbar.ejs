@@ -4,10 +4,13 @@
   <a class="hg-explore" href="/listings">Explore</a>
   <a href="/listings/wishlist" aria-label="Wishlist"><i class="far fa-heart"></i> <span>Wishlist</span></a>
   <details class="hg-popup">
-    <summary class="hg-glass" aria-label="Account menu"><i class="fas fa-bars"></i> <i class="far fa-user"></i></summary>
+    <summary class="hg-glass" aria-label="Account menu"><i class="fas fa-bars"></i> <i class="far fa-user"></i><small data-count hidden></small></summary>
     <div class="hg-panel">
       <% if (typeof currUser !== 'undefined' && currUser) { %>
         <strong><%= currUser.username %></strong>
+        <a href="/travel/account">Profile & trips <small data-alerts></small></a>
+        <a href="/travel/messages">Inbox <small data-inbox></small></a>
+        <button data-open="plan">Trip planner</button>
         <a href="/bookings/my-bookings">My bookings</a>
         <a href="/bookings/host-dashboard">Host dashboard</a>
         <a href="/change-password">Change password</a>
@@ -17,10 +20,15 @@
         <a href="/signup">Sign up</a>
       <% } %>
       <a href="/listings/new">New listing</a>
-      <button id="navDarkModeToggle"><i class="fas fa-moon"></i> Toggle dark mode</button>
+      <label>Language <select id="language"><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
+      <label>Currency <select id="currency"><% for(const c of ['INR','USD','EUR','GBP']){ %><option><%= c %></option><% } %></select></label>
+      <button id="install" hidden>Install TravelOn</button>
+      <button id="navDarkModeToggle" ><i class="fas fa-moon"></i> Toggle dark mode</button>
     </div>
   </details>
 </nav>
+<% if(currUser){ %><%- include('plan') %><% } %>
+<div id="tr-toast" role="status" hidden></div>
 <script>
   document.addEventListener('click', event => {
     document.querySelectorAll('.hg-popup[open]').forEach(menu => {

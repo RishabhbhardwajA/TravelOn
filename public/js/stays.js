@@ -1,6 +1,6 @@
 (() => {
   const grid = document.querySelector('.hg-grid');
-  const tax = document.querySelector('.hg-taxes input');
+  const tax = document.querySelector('.hg-taxes input') || {checked:false};
   const status = document.querySelector('#hg-status');
   const track = document.querySelector('.hg-track');
   const current = track.querySelector('[aria-current]');
@@ -25,11 +25,14 @@
   });
 
   function formatPrice(node) {
-    const price = Number(node.dataset.price) * (tax.checked ? 1.18 : 1);
-    node.textContent = '₹' + price.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    const trip=JSON.parse(node.closest('article').dataset.card).trip;
+    const price=trip?trip.totalPrice:Number(node.dataset.price)*(tax.checked?1+Number(document.querySelector('#browse').dataset.rate)/100:1);
+    node.textContent=window.Travel.money(price);
+    if(trip)node.nextSibling.textContent=' / '+(window.Travel.hi?'पूरी यात्रा':'entire stay');
   }
   tax.onchange = () => grid.querySelectorAll('[data-price]').forEach(formatPrice);
   tax.onchange();
+  document.addEventListener('rates-ready',tax.onchange);
 
   function setSaved(button, saved) {
     button.setAttribute('aria-pressed', saved);
@@ -41,7 +44,7 @@
     if (!button || button.disabled) return;
     button.disabled = true;
     try {
-      const url = button.parentNode.querySelector('a').href;
+      const url = '/listings/'+button.dataset.listingId;
       const response = await fetch(url + '/wishlist', {method: 'POST'});
       const data = await response.json();
       if (!data.success) throw new Error();
@@ -65,6 +68,7 @@
 
   function makeCard(stay, wishlist) {
     const card = cardTemplate.cloneNode(true);
+    card.dataset.card=JSON.stringify({...stay,id:stay._id});
     card.querySelector('a').href = '/listings/' + encodeURIComponent(stay._id);
     card.querySelector('img').src = stay.image.url;
     card.querySelector('strong').textContent = stay.title;

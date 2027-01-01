@@ -1,0 +1,17 @@
+<fieldset class="tr-fields">
+  <legend>About this stay</legend>
+  <p>Upload up to 12 photos. The first is the cover. A new upload replaces the gallery.</p>
+  <label>Room names in photo order<input class="form-control" name="rooms" placeholder="Terrace, Bedroom, Kitchen"></label>
+  <div class="tr-pair">
+    <label>Property type<select name="listing[propertyType]"><option value="">Choose type</option>
+      <% for(const t of travel.types){ %><option <%= home.propertyType===t?'selected':'' %>><%= t %></option><% } %>
+    </select></label>
+    <% for(const [k,label,min,max] of [['capacity','Max guests',1,50],['bedrooms','Bedrooms',0,100],['bathrooms','Bathrooms',0,100],['weekendPrice','Weekend rate (₹)',1],['cleaningFee','Cleaning per stay (₹)',0],['latitude','Approximate latitude',-90,90],['longitude','Approximate longitude',-180,180]]){ %>
+      <label><%= label %><input type="number" class="form-control" name="listing[<%= k %>]" min="<%= min %>" max="<%= max??'' %>" step="<%= ['latitude','longitude'].includes(k)?'any':1 %>" value="<%= home[k]??'' %>" <%= k==='capacity'?'required':'' %>></label>
+    <% } %>
+  </div>
+  <p>Use a nearby public landmark for the map. Coordinates are public. Weekend rates apply on Saturday and Sunday.</p>
+  <div class="tr-chips"><% for(const [a,icon] of Object.entries(travel.amenities)){ %>
+    <label><input type="checkbox" name="listing[amenities][]" value="<%= a %>" <%= home.amenities?.includes(a)?'checked':'' %>><i class="fas fa-<%= icon %>"></i> <%= a %></label>
+  <% } %></div>
+</fieldset>

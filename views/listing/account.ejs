@@ -1,0 +1,40 @@
+<% layout('/layout/boilerplate') %>
+<main class="tr-page">
+  <h1>Profile & trips</h1>
+  <div class="tr-columns">
+    <section class="tr-panel">
+      <% if(currUser.avatar){ %><img class="tr-avatar" src="<%= currUser.avatar %>" alt=""><% } %>
+      <h3><%= currUser.username %></h3>
+      <form method="post" enctype="multipart/form-data">
+        <label>Profile photo<input type="file" name="avatar" accept="image/png,image/jpeg,image/webp"></label>
+        <label>About me<textarea name="bio" maxlength="300"><%= currUser.bio %></textarea></label>
+        <button class="tr-button">Save profile</button>
+      </form>
+    </section>
+    <section class="tr-panel">
+      <h3>Trip boards</h3>
+      <p>Save stays in private lists or invite friends to vote.</p>
+      <% for(const board of boards){ %>
+        <a class="tr-row" href="/travel/board/<%= board.id %>"><%= board.name %> · <%= board.stays.length %> stays →</a>
+      <% } %>
+      <%- include('../include/new-board',{stay:''}) %>
+      <button class="tr-button" data-open="plan">Trip planner</button>
+    </section>
+    <section class="tr-panel">
+      <h3>Price alerts</h3>
+      <% if(!alerts.length){ %><p>Select Watch price on a stay to track a drop in its base nightly rate.</p><% } %>
+      <% for(const a of alerts){if(a.stay){ %>
+        <a class="tr-row" href="/listings/<%= a.stay.id %>"><%= a.unread?'New · ':'' %><%= a.stay.title %>
+        <%= a.previous?'₹'+a.previous+' → ':'' %>₹<%= a.price %></a>
+      <% }} %>
+    </section>
+    <section class="tr-panel">
+      <h3>Travel history</h3>
+      <% if(!history.length){ %><p>Completed trips will appear here.</p><% } %>
+      <% for(const b of history){ %>
+        <a class="tr-row" href="<%= b.listing?'/listings/'+b.listing.id:'/bookings/my-bookings' %>"><%= b.stayTitle||b.listing?.title %> · <%= b.checkIn.toLocaleDateString('en-IN') %></a>
+      <% } %>
+      <a class="tr-button" href="/bookings/my-bookings">My bookings</a>
+    </section>
+  </div>
+</main>

@@ -45,27 +45,35 @@
       </div>
       <button aria-label="Next categories" data-scroll="1">›</button>
     </div>
-    <details class="hg-popup">
-      <summary><i class="fas fa-sliders"></i> Filters</summary>
-      <form class="hg-panel" action="/listings#stays">
-        <% for (const key of ['q','category']) { if (filters[key]) { %>
-          <input type="hidden" name="<%= key %>" value="<%= filters[key] %>">
-        <% } } %>
-        <label>Minimum price (₹)<input type="number" name="minPrice" min="0" value="<%= filters.minPrice || '' %>"></label>
-        <label>Maximum price (₹)<input type="number" name="maxPrice" min="0" value="<%= filters.maxPrice || '' %>"></label>
-        <button class="hg-solid">Show stays</button>
-      </form>
-    </details>
-    <label class="hg-taxes"><input type="checkbox" role="switch"> Include taxes</label>
+    <%- include('../include/filters') %>
+    <% if(travel.taxRate && !filters.checkIn){ %><label class="hg-taxes"><input type="checkbox" role="switch"> Include taxes</label><% } %>
   </div>
+  <div id="browse" class="tr-actions" data-pins="<%= JSON.stringify(pins) %>" data-rate="<%= travel.taxRate %>">
+    <div class="tr-selection"><%= [filters.q,filters.checkIn&&filters.checkIn+' → '+filters.checkOut,filters.adults&&(+filters.adults+Number(filters.children||0))+' guests',filters.amenities,filters.propertyType,filters.rating&&filters.rating+'★+',filters.bounds&&'Map area'].filter(Boolean).join(' · ') %></div>
+    <span><%= totalListings %> stays</span>
+    <select aria-label="Sort stays" id="sort"><% for(const [value,label] of Object.entries(travel.sorts)){ %>
+      <option value="<%= value %>" <%= filters.sort===value?'selected':'' %>><%= label %></option>
+    <% } %></select>
+    <div class="tr-segment"><% for(const mode of ['Grid','Split','Map']){ %>
+      <button type="button" data-mode="<%= mode %>" aria-pressed="<%= mode==='Grid' %>"><%= mode %></button>
+    <% } %></div>
+    <button id="compare" class="tr-button" disabled>Compare</button>
+  </div>
+  <dialog id="comparison" class="tr-dialog"><button class="tr-close" aria-label="Close">×</button><h3>Compare stays</h3><div></div></dialog>
+  <div id="results" data-mode="Grid">
+    <aside id="area"><div id="stay-map"></div><button class="tr-button" id="area-search">Search this area</button><p></p></aside>
+    <section>
   <div class="hg-grid">
     <% for (const stay of list) { %>
       <%- include('../include/stay-card', {stay, saved: userWishlist.includes(String(stay._id))}) %>
     <% } %>
   </div>
-  <% if (!list.length) { %><p>No stays in this price range. Try a wider range.</p><% } %>
+  <% if (!list.length) { %><p>No stays match. Try different dates or clear your filters.</p><% } %>
   <p role="status" id="hg-status"></p>
   <% if (hasMore) { %><button id="hg-more" class="hg-solid">Load more stays</button><% } %>
+    </section>
+  </div>
+  <div id="recommend"></div>
 </main>
 <script src="/js/stay-preview.js" defer></script>
 <script src="/js/stays.js" defer></script>

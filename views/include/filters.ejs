@@ -1,0 +1,31 @@
+<button class="tr-button" data-open="advanced"><i class="fas fa-sliders"></i> Filters</button>
+<dialog id="advanced" class="tr-dialog">
+  <button class="tr-close" aria-label="Close">×</button>
+  <h3>Find your stay</h3>
+  <form action="/listings#stays">
+    <% for(const key of ['q','category','checkIn','checkOut','adults','children','bounds','sort']){ if(filters[key]){ %>
+      <input type="hidden" name="<%= key %>" value="<%= filters[key] %>">
+    <% }} %>
+    <div class="tr-pair">
+      <% for(const [key,label] of [['minPrice','Min base rate ₹'],['maxPrice','Max base rate ₹']]){ %>
+        <label><%= label %><input type="number" name="<%= key %>" min="0" value="<%= filters[key]||'' %>">
+        </label>
+      <% } %>
+      <div class="tr-range">
+        <input type="range" min="0" max="100000" step="250" data-key="minPrice" aria-label="Minimum price" value="<%= filters.minPrice||0 %>">
+        <input type="range" min="0" max="100000" step="250" data-key="maxPrice" aria-label="Maximum price" value="<%= filters.maxPrice||100000 %>">
+      </div>
+      <% for(const [k,label,values] of [['propertyType','Type',travel.types],['bedrooms','Min bedrooms',[1,2,3,4,5]],['bathrooms','Min bathrooms',[1,2,3,4]],['rating','Min rating',[3,4,4.5,4.8]]]){ %>
+        <label><%= label %><select name="<%= k %>"><option value="">Any</option>
+          <% for(const v of values){ %><option <%= filters[k]===String(v)?'selected':'' %>><%= v %></option><% } %>
+        </select></label>
+      <% } %>
+    </div>
+    <div class="tr-chips">
+      <% for(const [a,icon] of Object.entries(travel.amenities)){ %>
+        <label><input type="checkbox" name="amenities" value="<%= a %>" <%= filters.amenities?.split(',').includes(a)?'checked':'' %>><i class="fas fa-<%= icon %>"></i> <%= a %></label>
+      <% } %>
+    </div>
+    <div class="tr-actions"><a href="/listings#stays">Clear all</a><button class="hg-solid">Show stays</button></div>
+  </form>
+</dialog>

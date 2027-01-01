@@ -1,10 +1,24 @@
+<% const f=typeof filters==='undefined'?{}:filters; %>
 <form class="hg-search hg-glass" role="search" action="/listings#stays">
   <i class="fas fa-location-dot"></i>
-  <input id="desktopSearchInput" type="search" name="q" aria-label="Search destinations or stays"
-         placeholder="Search destinations or stays" value="<%= typeof filters !== 'undefined' && filters?.q || '' %>">
-  <% for (const key of ['category','minPrice','maxPrice']) { if (typeof filters !== 'undefined' && filters?.[key]) { %>
-    <input type="hidden" name="<%= key %>" value="<%= filters[key] %>">
-  <% } } %>
+  <input id="desktopSearchInput" type="search" list="destinations" autocomplete="off" name="q" aria-label="Search destinations or stays" placeholder="Where to?" value="<%= f.q||'' %>">
+  <datalist id="destinations"></datalist>
+  <% for(const [key,value] of Object.entries(f)){ if(!['q','checkIn','checkOut','adults','children','bounds'].includes(key)){ %>
+    <input type="hidden" name="<%= key %>" value="<%= value %>">
+  <% }} %>
   <button type="button" id="desktopVoiceBtn" aria-label="Voice search"><i class="fas fa-microphone"></i></button>
+  <button type="button" id="trip-options" title="Dates and guests" aria-label="Dates and guests"><i class="far fa-calendar"></i><b>Dates & guests</b></button>
   <button class="hg-solid" aria-label="Search"><i class="fas fa-search"></i> <span>Search</span></button>
+  <dialog class="tr-dialog" id="trip-dialog">
+    <button type="button" class="tr-close" aria-label="Close">×</button>
+    <h3>Plan a stay</h3>
+    <div class="tr-pair">
+    <% for(const [key,label] of [['checkIn','Check-in'],['checkOut','Check-out'],['adults','Adults'],['children','Children']]){ %>
+      <label><%= label %><input name="<%= key %>" type="<%= key.startsWith('check')?'date':'number' %>" value="<%= f[key]||'' %>" min="<%= key.startsWith('check')?new Date().toISOString().slice(0,10):key==='adults'?1:0 %>" placeholder="<%= key==='adults'?'1':'0' %>"></label>
+    <% } %>
+    </div>
+    <div id="quick-trips"><button type="button" id="weekend">Weekend getaway</button></div>
+    <p>Guest filters show only homes with a listed capacity.</p>
+    <div class="tr-actions"><button type="button" data-clear>Clear</button><button class="hg-solid" type="button" data-apply>Apply</button></div>
+  </dialog>
 </form>

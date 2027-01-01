@@ -28,6 +28,8 @@ app.engine("ejs", ejsMate);
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
+app.use('/vendor/leaflet',express.static(path.join(__dirname,'node_modules/leaflet/dist')));
+app.use('/vendor/flatpickr',express.static(path.join(__dirname,'node_modules/flatpickr/dist')));
 app.use(express.static(path.join(__dirname, "public")));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json()); // For JSON API requests like wishlist
@@ -119,6 +121,7 @@ passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
 
 app.use((req, res, next) => {
+  res.locals.travel = require('./controller/discovery').options;
   res.locals.success = req.flash("success");
   res.locals.error = req.flash("error");
   res.locals.currUser = req.user;
@@ -135,6 +138,7 @@ app.get("/", (req, res) => {
 });
 
 const botRoute = require("./route/bot.js");
+app.use('/travel',require('./route/travel'));
 app.use("/api/bot", botRoute);
 app.use("/", Userroute);
 app.use("/listings", listingsRoute);

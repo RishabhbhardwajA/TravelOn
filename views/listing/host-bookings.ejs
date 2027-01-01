@@ -170,15 +170,15 @@
     </style>
 
     <div class="host-dashboard">
-        <div class="dashboard-header">
+        <div class="dashboard-header"><a class="tr-button" href="/travel/host">Manage calendar & earnings</a>
             <h2><i class="fas fa-home" style="color: #fe424d;"></i> Host Dashboard</h2>
             <p>Manage bookings for your properties</p>
         </div>
 
         <% const now=new Date(); const pending=bookings.filter(b=> b.status === 'pending');
-            const upcoming = bookings.filter(b => b.status === 'confirmed' && b.checkIn && new Date(b.checkIn) > now);
-            const completed = bookings.filter(b => (b.checkOut && new Date(b.checkOut) < now) || b.status==='completed' ); 
-            const totalEarnings=bookings.filter(b=> b.status === 'confirmed' || b.status === 'completed').reduce((sum, b) => sum + (b.totalPrice || 0), 0);
+            const upcoming = bookings.filter(b => b.status === 'confirmed' && b.checkOut && new Date(b.checkOut) > now);
+            const completed = bookings.filter(b => (b.status==='confirmed' && b.checkOut && new Date(b.checkOut) <= now) || b.status==='completed' );
+            const totalEarnings=bookings.filter(b=> !b.payment?.mock && (b.status === 'confirmed' || b.status === 'completed')).reduce((sum, b) => sum + (b.totalPrice || 0), 0);
         %>
 
                 <!-- Stats -->
@@ -209,7 +209,7 @@
                         <span class="stat-value">
                             <%= totalEarnings.toLocaleString("en-IN") %>
                         </span>
-                        <span class="stat-label">Total Earnings</span>
+                        <span class="stat-label">Gross bookings</span>
                     </div>
                 </div>
 
@@ -254,7 +254,7 @@
                                             <td><span class="guest-avatar">
                                                     <%= b.guest && b.guest.username ? b.guest.username.charAt(0).toUpperCase() : '?' %>
                                                 </span>
-                                                <%= b.guest && b.guest.username ? b.guest.username : 'Unknown' %>
+                                                <% if(b.guest&&b.listing){ %><a href="/travel/messages/<%= b.listing.id %>/<%= b.guest.id %>"><%= b.guest.username %></a><% } %>
                                             </td>
                                             <td>
                                                 <%= b.checkIn ? new Date(b.checkIn).toLocaleDateString("en-IN", {day: "numeric" ,
@@ -296,7 +296,7 @@
                                                 <%= b.listing ? b.listing.title : 'N/A' %>
                                             </td>
                                             <td>
-                                                <%= b.guest && b.guest.username ? b.guest.username : 'Unknown' %>
+                                                <% if(b.guest&&b.listing){ %><a href="/travel/messages/<%= b.listing.id %>/<%= b.guest.id %>"><%= b.guest.username %></a><% } %>
                                             </td>
                                             <td>
                                                 <%= b.checkIn ? new Date(b.checkIn).toLocaleDateString("en-IN", {day: "numeric" ,
@@ -339,7 +339,7 @@
                                                 <%= b.listing ? b.listing.title : 'N/A' %>
                                             </td>
                                             <td>
-                                                <%= b.guest && b.guest.username ? b.guest.username : 'Unknown' %>
+                                                <% if(b.guest&&b.listing){ %><a href="/travel/messages/<%= b.listing.id %>/<%= b.guest.id %>"><%= b.guest.username %></a><% } %>
                                             </td>
                                             <td>
                                                 <%= b.checkIn ? new Date(b.checkIn).toLocaleDateString("en-IN", {day: "numeric" ,

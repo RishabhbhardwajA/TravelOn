@@ -3,6 +3,11 @@ const Listing = require("../model/listing.js");
 
 module.exports.reviewPost=async(req,res)=>{
   let listing = await Listing.findById(req.params.id);
+  const booking=await require('../model/booking').findOne({
+    listing:listing._id,guest:req.user._id,status:{$in:['confirmed','completed']},
+    checkOut:{$lte:new Date()},'payment.status':'success','payment.mock':false
+  }).sort({checkOut:-1});
+  if(booking && !await Review.exists({verifiedBooking:booking._id})) req.body.review.verifiedBooking=booking._id;
   let newReview = new Review(req.body.review);
   newReview.author = req.user._id;
 

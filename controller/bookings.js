@@ -1,282 +1,263 @@
-const Booking = require("../model/booking.js");
-const Listing = require("../model/listing.js");
+const Booking = require('../model/booking.js');
+const { quote, day, iso, requireValue } = require('./rates');
+const { notify } = require('./receipt');
+const crypto = require('node:crypto');
+const Listing = require('../model/listing.js');
 
 // Check if Razorpay is configured
 let razorpay = null;
+if (Boolean(process.env.RAZORPAY_KEY_ID) !== Boolean(process.env.RAZORPAY_KEY_SECRET)) {
+  throw Error('Both Razorpay credentials are required when payments are configured.');
+}
 if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
-    try {
-        const Razorpay = require("razorpay");
-        razorpay = new Razorpay({
-            key_id: process.env.RAZORPAY_KEY_ID,
-            key_secret: process.env.RAZORPAY_KEY_SECRET,
-        });
-        console.log("✅ Razorpay initialized successfully");
-    } catch (err) {
-        console.error("❌ Razorpay initialization failed:", err.message);
-    }
+  try {
+    const Razorpay = require('razorpay');
+    razorpay = new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID,
+      key_secret: process.env.RAZORPAY_KEY_SECRET,
+    });
+    console.log('✅ Razorpay initialized successfully');
+  } catch (err) {
+    throw new Error('Razorpay initialization failed', { cause: err });
+  }
 } else {
-    console.log("⚠️ Running in MOCK PAYMENT mode (Razorpay keys not found)");
+  console.log('⚠️ Running in MOCK PAYMENT mode (Razorpay keys not found)');
 }
 
 // ============== RENDER BOOKING PAGE ==============
 module.exports.renderBookingPage = async (req, res) => {
-    try {
-        const { id } = req.params;
+  try {
+    const { id } = req.params;
 
-        // Validate listing ID
-        if (!id || !id.match(/^[0-9a-fA-F]{24}$/)) {
-            req.flash("error", "Invalid listing ID");
-            return res.redirect("/listings");
-        }
-
-        const listing = await Listing.findById(id).populate("owner");
-        if (!listing) {
-            req.flash("error", "Listing not found!");
-            return res.redirect("/listings");
-        }
-
-        // Get already booked dates
-        const existingBookings = await Booking.find({
-            listing: id,
-            status: { $in: ["confirmed", "pending"] },
-            checkOut: { $gte: new Date() }
-        });
-
-        const bookedDates = existingBookings.map(b => ({
-            from: b.checkIn.toISOString().split("T")[0],
-            to: b.checkOut.toISOString().split("T")[0]
-        }));
-
-        res.render("listing/booking.ejs", {
-            listing,
-            bookedDates,
-            mockMode: !razorpay
-        });
-    } catch (err) {
-        console.error("❌ renderBookingPage error:", err);
-        req.flash("error", "Something went wrong. Please try again.");
-        res.redirect("/listings");
+    // Validate listing ID
+    if (!id || !id.match(/^[0-9a-fA-F]{24}$/)) {
+      req.flash('error', 'Invalid listing ID');
+      return res.redirect('/listings');
     }
+
+    const listing = await Listing.findById(id).populate('owner');
+    if (!listing) {
+      req.flash('error', 'Listing not found!');
+      return res.redirect('/listings');
+    }
+
+    // Get already booked dates
+    const existingBookings = await Booking.find({
+      listing: id,
+      status: { $in: ['confirmed', 'pending'] },
+      checkOut: { $gte: new Date() },
+    });
+
+    const bookedDates = existingBookings.map((b) => ({
+      from: b.checkIn.toISOString().split('T')[0],
+      to: iso(+b.checkOut - day),
+    }));
+
+    res.render('listing/booking.ejs', {
+      listing,
+      bookedDates: bookedDates.concat(listing.blocked.map((d) => ({ from: d, to: d }))),
+      mockMode: !razorpay,
+    });
+  } catch (err) {
+    console.error('❌ renderBookingPage error:', err);
+    req.flash('error', 'Something went wrong. Please try again.');
+    res.redirect('/listings');
+  }
 };
 
-// ============== CHECK AVAILABILITY ==============
 module.exports.checkAvailability = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const { checkIn, checkOut } = req.body;
-
-        // Validate inputs
-        if (!checkIn || !checkOut) {
-            return res.json({ available: false, error: "Please select both dates" });
-        }
-
-        const start = new Date(checkIn);
-        const end = new Date(checkOut);
-
-        if (isNaN(start.getTime()) || isNaN(end.getTime())) {
-            return res.json({ available: false, error: "Invalid date format" });
-        }
-
-        if (start >= end) {
-            return res.json({ available: false, error: "Check-out must be after check-in" });
-        }
-
-        if (start < new Date().setHours(0, 0, 0, 0)) {
-            return res.json({ available: false, error: "Cannot book past dates" });
-        }
-
-        // Check for overlapping bookings
-        const overlap = await Booking.findOne({
-            listing: id,
-            status: { $in: ["confirmed", "pending"] },
-            $or: [
-                { checkIn: { $lt: end }, checkOut: { $gt: start } }
-            ]
-        });
-
-        if (overlap) {
-            return res.json({ available: false, error: "These dates are already booked" });
-        }
-
-        return res.json({ available: true });
-    } catch (err) {
-        console.error("❌ checkAvailability error:", err);
-        return res.json({ available: false, error: "Error checking availability" });
-    }
+  try {
+    const listing = await Listing.findById(req.params.id);
+    const { reservedDates, ...summary } = await quote(listing, req.body);
+    res.json({ available: true, ...summary });
+  } catch (e) {
+    res.json({
+      available: false,
+      error: e.status === 400 ? e.message : 'Could not check availability.',
+    });
+  }
 };
 
-// ============== CREATE ORDER ==============
 module.exports.createOrder = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const { checkIn, checkOut, guests, totalPrice, specialRequests } = req.body;
-
-        // Validate
-        if (!checkIn || !checkOut || !totalPrice) {
-            return res.json({ success: false, message: "Missing required fields" });
-        }
-
-        const listing = await Listing.findById(id);
-        if (!listing) {
-            return res.json({ success: false, message: "Listing not found" });
-        }
-
-        // Prevent self-booking
-        if (listing.owner.equals(req.user._id)) {
-            return res.json({ success: false, message: "You cannot book your own listing" });
-        }
-
-        const nights = Math.ceil((new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24));
-
-        // Create booking
-        const newBooking = new Booking({
-            listing: id,
-            guest: req.user._id,
-            host: listing.owner,
-            checkIn: new Date(checkIn),
-            checkOut: new Date(checkOut),
-            guests: guests || { adults: 1, children: 0 },
-            totalPrice,
-            nights,
-            specialRequests: specialRequests || "",
-            status: "pending"
+  try {
+    const listing = await Listing.findById(req.params.id);
+    requireValue(listing?.owner && !listing.owner.equals(req.user._id), 'Choose a different stay.');
+    const summary = await quote(listing, req.body);
+    requireValue(
+      summary.totalPrice === req.body.totalPrice && summary.totalPrice > 0,
+      'Price changed. Please refresh your quote.',
+    );
+    const amount = Math.round(summary.totalPrice * 100);
+    await Booking.init();
+    const booking = await Booking.create({
+      ...summary,
+      listing: listing._id,
+      host: listing.owner,
+      guest: req.user._id,
+      holdUntil: razorpay ? undefined : new Date(Date.now() + 15 * 60000),
+      stayTitle: listing.title,
+      checkIn: req.body.checkIn,
+      checkOut: req.body.checkOut,
+      specialRequests: req.body.specialRequests,
+      status: 'pending',
+      payment: { mock: !razorpay },
+    });
+    let order;
+    if (razorpay) {
+      try {
+        order = await razorpay.orders.create({
+          amount,
+          currency: 'INR',
+          receipt: 'booking_' + booking._id,
         });
-
-        await newBooking.save();
-        console.log("✅ Booking created:", newBooking._id);
-
-        // If Razorpay configured, create real order
-        if (razorpay) {
-            try {
-                const order = await razorpay.orders.create({
-                    amount: totalPrice * 100,
-                    currency: "INR",
-                    receipt: `booking_${newBooking._id}`
-                });
-
-                newBooking.payment.razorpayOrderId = order.id;
-                await newBooking.save();
-
-                return res.json({
-                    success: true,
-                    orderId: order.id,
-                    keyId: process.env.RAZORPAY_KEY_ID,
-                    bookingId: newBooking._id,
-                    mockMode: false
-                });
-            } catch (err) {
-                console.error("❌ Razorpay order creation failed:", err);
-                return res.json({ success: false, message: "Payment initialization failed" });
-            }
-        } else {
-            // Mock Mode
-            return res.json({
-                success: true,
-                bookingId: newBooking._id,
-                amount: totalPrice * 100,
-                mockMode: true
-            });
-        }
-    } catch (err) {
-        console.error("❌ createOrder error:", err);
-        return res.json({ success: false, message: err.message || "Booking creation failed" });
+        booking.payment.razorpayOrderId = order.id;
+        await booking.save();
+      } catch (e) {
+        await Booking.deleteOne({ _id: booking._id, status: 'pending' });
+        throw e;
+      }
     }
+    res.json({
+      success: true,
+      bookingId: booking._id,
+      amount,
+      mockMode: !razorpay,
+      orderId: order?.id,
+      keyId: process.env.RAZORPAY_KEY_ID,
+    });
+  } catch (e) {
+    res.json({
+      success: false,
+      message:
+        e.code === 11000
+          ? 'Those nights were just reserved.'
+          : e.status === 400
+            ? e.message
+            : 'Could not create your booking.',
+    });
+  }
 };
 
-// ============== VERIFY PAYMENT ==============
 module.exports.verifyPayment = async (req, res) => {
-    try {
-        const { bookingId, razorpayPaymentId, razorpaySignature, mockPayment } = req.body;
-
-        if (!bookingId) {
-            return res.json({ success: false, message: "Booking ID required" });
-        }
-
-        const booking = await Booking.findById(bookingId);
-        if (!booking) {
-            return res.json({ success: false, message: "Booking not found" });
-        }
-
-        // Update booking status
-        booking.status = "confirmed";
-        booking.payment.razorpayPaymentId = razorpayPaymentId || "mock_" + Date.now();
-        booking.payment.status = "success";
-        await booking.save();
-
-        console.log("✅ Payment verified for booking:", bookingId);
-        req.flash("success", "Booking confirmed! Enjoy your trip.");
-
-        return res.json({
-            success: true,
-            redirectUrl: "/bookings/my-bookings"
-        });
-    } catch (err) {
-        console.error("❌ verifyPayment error:", err);
-        return res.json({ success: false, message: "Payment verification failed" });
-    }
+  try {
+    const { bookingId, razorpayPaymentId, razorpaySignature, mockPayment } = req.body;
+    const match = { _id: bookingId, guest: req.user._id, status: 'pending' };
+    const booking = await Booking.findOne(match);
+    requireValue(booking, 'No pending booking found.');
+    if (razorpay) {
+      const order = booking.payment.razorpayOrderId;
+      requireValue(
+        order && !booking.payment.mock && typeof razorpayPaymentId === 'string',
+        'Missing order.',
+      );
+      const expected = crypto
+        .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
+        .update(order + '|' + razorpayPaymentId)
+        .digest();
+      const signature = Buffer.from(String(razorpaySignature), 'hex');
+      requireValue(
+        signature.length === expected.length && crypto.timingSafeEqual(signature, expected),
+        'Invalid payment signature.',
+      );
+      const paid = await razorpay.payments.fetch(razorpayPaymentId);
+      requireValue(
+        paid.order_id === order &&
+          paid.status === 'captured' &&
+          paid.currency === 'INR' &&
+          paid.amount === Math.round(booking.totalPrice * 100),
+        'Payment is not captured yet.',
+      );
+    } else requireValue(booking.payment.mock && mockPayment === true, 'Invalid test order.');
+    const confirmed = await Booking.findOneAndUpdate(
+      match,
+      {
+        $unset: { holdUntil: 1 },
+        $set: {
+          status: 'confirmed',
+          'payment.status': 'success',
+          'payment.razorpayPaymentId': razorpay ? razorpayPaymentId : 'mock_' + Date.now(),
+        },
+      },
+      { new: true },
+    );
+    requireValue(confirmed, 'Order no longer pending.');
+    notify(req.user, confirmed).catch(() =>
+      console.error('Booking email delivery failed', confirmed.id),
+    );
+    req.flash('success', 'Booking confirmed. Your receipt is in My bookings.');
+    res.json({ success: true, redirectUrl: '/bookings/my-bookings' });
+  } catch (e) {
+    res.json({ success: false, message: e.status === 400 ? e.message : 'Payment verification failed.' });
+  }
 };
 
 // ============== MY BOOKINGS ==============
 module.exports.renderMyBookings = async (req, res) => {
-    try {
-        const bookings = await Booking.find({ guest: req.user._id })
-            .populate("listing")
-            .populate("host")
-            .sort({ createdAt: -1 });
+  try {
+    const bookings = await Booking.find({ guest: req.user._id })
+      .populate('listing')
+      .populate('host')
+      .sort({ createdAt: -1 });
 
-        res.render("listing/my-bookings.ejs", { bookings });
-    } catch (err) {
-        console.error("❌ renderMyBookings error:", err);
-        req.flash("error", "Could not load your bookings");
-        res.redirect("/listings");
-    }
+    res.render('listing/my-bookings.ejs', { bookings });
+  } catch (err) {
+    console.error('❌ renderMyBookings error:', err);
+    req.flash('error', 'Could not load your bookings');
+    res.redirect('/listings');
+  }
 };
 
 // ============== HOST DASHBOARD ==============
 module.exports.renderHostDashboard = async (req, res) => {
-    try {
-        const bookings = await Booking.find({ host: req.user._id })
-            .populate("listing")
-            .populate("guest")
-            .sort({ createdAt: -1 });
+  try {
+    const bookings = await Booking.find({ host: req.user._id })
+      .populate('listing')
+      .populate('guest')
+      .sort({ createdAt: -1 });
 
-        res.render("listing/host-bookings.ejs", { bookings });
-    } catch (err) {
-        console.error("❌ renderHostDashboard error:", err);
-        req.flash("error", "Could not load host dashboard");
-        res.redirect("/listings");
-    }
+    res.render('listing/host-bookings.ejs', { bookings });
+  } catch (err) {
+    console.error('❌ renderHostDashboard error:', err);
+    req.flash('error', 'Could not load host dashboard');
+    res.redirect('/listings');
+  }
 };
 
 // ============== CANCEL BOOKING ==============
 module.exports.cancelBooking = async (req, res) => {
-    try {
-        const { id } = req.params;
-        console.log("🚫 Cancel request for booking:", id);
+  try {
+    const { id } = req.params;
+    console.log('🚫 Cancel request for booking:', id);
 
-        const booking = await Booking.findById(id);
+    const booking = await Booking.findById(id);
 
-        if (!booking) {
-            return res.json({ success: false, message: "Booking not found" });
-        }
-
-        // Check if user owns this booking
-        if (booking.guest.toString() !== req.user._id.toString()) {
-            return res.json({ success: false, message: "Unauthorized" });
-        }
-
-        // Check if booking can be cancelled
-        if (booking.status === "cancelled") {
-            return res.json({ success: false, message: "Already cancelled" });
-        }
-
-        booking.status = "cancelled";
-        await booking.save();
-
-        console.log("✅ Booking cancelled:", id);
-        return res.json({ success: true, message: "Booking cancelled successfully" });
-    } catch (err) {
-        console.error("❌ cancelBooking error:", err);
-        return res.json({ success: false, message: "Failed to cancel booking" });
+    if (!booking) {
+      return res.json({ success: false, message: 'Booking not found' });
     }
+
+    // Check if user owns this booking
+    if (booking.guest.toString() !== req.user._id.toString()) {
+      return res.json({ success: false, message: 'Unauthorized' });
+    }
+
+    // Check if booking can be cancelled
+    if (booking.status === 'cancelled') {
+      return res.json({ success: false, message: 'Already cancelled' });
+    }
+
+    if (booking.status === 'completed' || booking.checkOut <= new Date())
+      return res.json({ success: false, message: 'Stay already ended.' });
+    const result = await Booking.updateOne(
+      { _id: id, status: booking.status },
+      { $set: { status: 'cancelled' }, $unset: { reservedDates: 1 } },
+    );
+    if (!result.modifiedCount)
+      return res.json({ success: false, message: 'Booking changed. Refresh to continue.' });
+
+    console.log('✅ Booking cancelled:', id);
+    return res.json({ success: true, message: 'Booking cancelled successfully' });
+  } catch (err) {
+    console.error('❌ cancelBooking error:', err);
+    return res.json({ success: false, message: 'Failed to cancel booking' });
+  }
 };

@@ -10,7 +10,7 @@ router.get("/:id/book", isLoggedIn, wrapAsync(bookingController.renderBookingPag
 
 // ============== AVAILABILITY CHECK ==============
 // POST /bookings/:id/check-availability - Check if dates are available
-router.post("/:id/check-availability", isLoggedIn, wrapAsync(bookingController.checkAvailability));
+router.post("/:id/check-availability", wrapAsync(bookingController.checkAvailability));
 
 // ============== CREATE ORDER ==============
 // POST /bookings/:id/create-order - Create a booking order (payment)

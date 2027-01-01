@@ -38,6 +38,9 @@ const bookingSchema = new Schema({
             default: 0
         }
     },
+    holdUntil:Date,
+    reservedDates: {type:[String],default:undefined},
+    stayTitle:String,subtotal:Number,cleaning:Number,discount:Number,tax:Number,coupon:String,
     totalPrice: {
         type: Number,
         required: true,
@@ -58,6 +61,7 @@ const bookingSchema = new Schema({
         maxlength: 500
     },
     payment: {
+        mock:Boolean,
         razorpayOrderId: String,
         razorpayPaymentId: String,
         status: {
@@ -72,8 +76,10 @@ const bookingSchema = new Schema({
     }
 });
 
-// Indexes for faster queries
+// Each night can be held by only one order. Legacy bookings are checked separately.
+bookingSchema.index({listing:1,reservedDates:1},{unique:true,partialFilterExpression:{reservedDates:{$exists:true}}});
 bookingSchema.index({ listing: 1, status: 1 });
+bookingSchema.index({holdUntil:1},{expireAfterSeconds:0,partialFilterExpression:{status:'pending','payment.mock':true}});
 bookingSchema.index({ guest: 1 });
 bookingSchema.index({ host: 1 });
 

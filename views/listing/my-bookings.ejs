@@ -331,13 +331,20 @@
             <p>Manage your travel reservations</p>
         </div>
 
-        <% const now=new Date(); const upcoming=bookings.filter(b=> new Date(b.checkIn) > now && b.status ===
+        <% const now=new Date(); const upcoming=bookings.filter(b=> new Date(b.checkOut) > now && b.status ===
             'confirmed');
-            const past = bookings.filter(b => new Date(b.checkOut) < now || b.status==='completed' ); const
+            const past = bookings.filter(b => (new Date(b.checkOut) <= now && b.status==='confirmed') || b.status==='completed' ); const
                 cancelled=bookings.filter(b=> b.status === 'cancelled');
                 %>
 
-                <div class="booking-tabs">
+                <% for(const b of bookings.filter(item=>item.status==='pending')){ %>
+          <div class="tr-panel">
+            <b><%= b.stayTitle||b.listing?.title %> · Awaiting payment</b>
+            <p><%= b.checkIn.toISOString().slice(0,10) %> → <%= b.checkOut.toISOString().slice(0,10) %></p>
+            <button class="cancel-btn" data-booking-id="<%= b._id %>">Cancel reservation</button>
+          </div>
+        <% } %>
+        <div class="booking-tabs">
                     <button class="tab-btn active" id="upcomingTab">
                         <i class="fas fa-plane"></i> Upcoming (<%= upcoming.length %>)
                     </button>
@@ -381,10 +388,12 @@
                                                 <%= booking.guests.adults + booking.guests.children %> guests
                                             </p>
                                         </div>
-                                        <div class="booking-price">₹<%= booking.totalPrice.toLocaleString("en-IN") %>
+                                        <div class="booking-price"><% if(booking.payment.mock){ %>Test booking · <% } %>₹<%= booking.totalPrice.toLocaleString("en-IN") %>
                                         </div>
                                     </div>
                                     <div class="booking-actions">
+                                        <% if(booking.payment.status==='success' && booking.status!=='cancelled'){ %><a class="tr-button" href="/travel/receipt/<%= booking.id %>">Receipt PDF</a><% } %>
+                                        <% if(booking.listing && booking.host){ %><a href="/travel/messages/<%= booking.listing.id %>/<%= booking.host.id %>">Message host</a><% } %>
                                         <span class="booking-status status-confirmed">
                                             <i class="fas fa-check-circle"></i> Confirmed
                                         </span>
@@ -424,6 +433,8 @@
                                         </div>
                                     </div>
                                     <div class="booking-actions">
+                                        <% if(booking.payment.status==='success' && booking.status!=='cancelled'){ %><a class="tr-button" href="/travel/receipt/<%= booking.id %>">Receipt PDF</a><% } %>
+                                        <% if(booking.listing && booking.host){ %><a href="/travel/messages/<%= booking.listing.id %>/<%= booking.host.id %>">Message host</a><% } %>
                                         <span class="booking-status status-completed">
                                             <i class="fas fa-check-double"></i> Completed
                                         </span>
@@ -460,6 +471,8 @@
                                         </div>
                                     </div>
                                     <div class="booking-actions">
+                                        <% if(booking.payment.status==='success' && booking.status!=='cancelled'){ %><a class="tr-button" href="/travel/receipt/<%= booking.id %>">Receipt PDF</a><% } %>
+                                        <% if(booking.listing && booking.host){ %><a href="/travel/messages/<%= booking.listing.id %>/<%= booking.host.id %>">Message host</a><% } %>
                                         <span class="booking-status status-cancelled">
                                             <i class="fas fa-times"></i> Cancelled
                                         </span>

@@ -1,0 +1,18 @@
+<% layout('/layout/boilerplate') %>
+<main class="tr-page tr-narrow">
+  <h1>Inbox</h1>
+  <section class="tr-panel">
+    <% if(thread){ %>
+      <a href="/travel/messages">← All conversations</a>
+      <h3><%= peer.username %></h3>
+      <a href="/listings/<%= thread.id %>"><%= thread.title %></a>
+      <div id="feed" role="log"></div>
+      <form id="chat" class="tr-actions"><input name="text" autocomplete="off" placeholder="Write a message" aria-label="Message" maxlength="1500" required><button class="tr-button">Send</button></form>
+    <% }else{ %>
+      <% if(!threads.length){ %><p>Select Contact host on a listing to start a conversation.</p><% } %>
+      <% for(const t of threads){ %>
+        <a class="tr-row" href="/travel/messages/<%= t.key %>"><strong><%= t.peer %></strong> · <%= t.title %> <%= t.unread?' · '+t.unread+' unread':'' %></a>
+      <% } %>
+    <% } %>
+  </section>
+</main>

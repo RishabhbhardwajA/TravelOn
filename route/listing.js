@@ -19,7 +19,7 @@ const {
 
 const multer = require('multer');
 const { storage } = require("../cloudinary.js");
-const upload = multer({ storage });
+const upload = multer({storage,limits:{fileSize:5*1024*1024},fileFilter:(req,file,cb)=>cb(null,["image/jpeg","image/png","image/webp"].includes(file.mimetype))});
 
 
 // ---------------------------------------------
@@ -29,7 +29,7 @@ router.route("/")
     .get(wrapAsync(listingsRoute))
     .post(
         isLoggedIn,
-        upload.single('listing[image]'),
+        upload.array('listing[image]',12),
         normalizeListing,
         validateListing,
         wrapAsync(createListing)
@@ -59,7 +59,7 @@ router.route("/:id")
     .put(
         isLoggedIn,
         isOwner,
-        upload.single('listing[image]'),
+        upload.array('listing[image]',12),
         normalizeListing,
         validateListing,
         wrapAsync(updateRoute)

@@ -3,6 +3,7 @@ const { Schema } = mongoose;
 
 
 const reviewSchema = new Schema({
+    verifiedBooking:{type:Schema.Types.ObjectId,ref:"Booking",unique:true,sparse:true},
     comment: String,
     rating:{
         type:Number,

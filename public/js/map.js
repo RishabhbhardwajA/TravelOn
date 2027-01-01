@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const map = L.map('map').setView([defaultLat, defaultLng], defaultZoom);
 
     // Add Tile Layer (OpenStreetMap)
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
 
@@ -32,20 +32,23 @@ document.addEventListener('DOMContentLoaded', () => {
         const query = `${listingLocation}, ${typeof listingCountry !== 'undefined' ? listingCountry : ''}`;
         console.log("Geocoding query:", query);
 
-        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`)
-            .then(response => response.json())
-            .then(data => {
+        const {lat,lng}=mapElement.dataset;
+        const coordinates=lat&&lng?Promise.resolve([{lat,lon:lng}]):fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`)
+            .then(response => response.json());
+        coordinates.then(data => {
                 if (data && data.length > 0) {
                     const lat = parseFloat(data[0].lat);
                     const lon = parseFloat(data[0].lon);
 
+                    mapElement.dataset.lat=lat;
+                    mapElement.dataset.lng=lon;
                     // Update Map View
                     map.setView([lat, lon], 13);
 
                     // Add Marker
                     L.marker([lat, lon], { icon: stayIcon })
                         .addTo(map)
-                        .bindPopup(`<b>${listingLocation}</b><br>Exact location provided after booking.`)
+                        .bindPopup(Object.assign(document.createElement('b'),{textContent:listingLocation+' · Approximate location'}))
                         .openPopup();
 
                     // Add Privacy Circle (Approximate Area)
@@ -99,8 +102,9 @@ document.addEventListener('DOMContentLoaded', () => {
             widget.innerHTML = `
                 <span class="weather-icon">${icon}</span>
                 <span class="weather-temp">${temp}°C</span>
-                <span class="weather-location">${listingLocation || ''}</span>
+                <span class="weather-location"></span>
             `;
+            widget.querySelector('.weather-location').textContent=listingLocation||'';
         } else {
             widget.innerHTML = `<span class="weather-error">Weather unavailable</span>`;
         }

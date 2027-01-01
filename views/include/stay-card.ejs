@@ -1,4 +1,4 @@
-<article>
+<article data-card="<%= JSON.stringify({id:stay._id,title:stay.title,location:stay.location,photos:stay.photos,price:stay.price,trip:stay.trip,amenities:stay.amenities,bedrooms:stay.bedrooms,bathrooms:stay.bathrooms,capacity:stay.capacity,avgRating:stay.avgRating}) %>">
   <a class="hg-stay-link" href="/listings/<%= stay._id %>">
     <div class="hg-media">
       <img src="<%= stay.image.url %>" alt="" loading="lazy">
@@ -13,6 +13,9 @@
       <div class="hg-rate"><b data-price="<%= stay.price %>">₹<%= stay.price.toLocaleString('en-IN') %></b> / night</div>
     </div>
   </a>
+  <% if(typeof isExplore!=='undefined' && isExplore){ %>
+    <button type="button" class="tr-compare" aria-pressed="false" aria-label="Compare stay" title="Compare"><i class="fas fa-scale-balanced"></i></button>
+  <% } %>
   <% if (currUser) { %>
     <button class="hg-glass" data-listing-id="<%= stay._id %>" aria-label="<%= saved ? 'Remove from wishlist' : 'Save to wishlist' %>" aria-pressed="<%= saved %>"><i class="fas fa-heart"></i></button>
   <% } else { %>

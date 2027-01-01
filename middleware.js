@@ -77,6 +77,10 @@ module.exports.normalizeListing = (req, res, next) => {
         }
         data.price = priceValue;
     }
+    for (const field of ['capacity','bedrooms','bathrooms','latitude','longitude','weekendPrice','cleaningFee']) {
+        if (data[field]==='') data[field]=null;
+    }
+    data.amenities=[].concat(data.amenities||[]);
     req.body.listing = data; 
     next();
 };

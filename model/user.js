@@ -9,6 +9,7 @@ if (typeof passportLocalMongoose !== 'function' && passportLocalMongoose.default
 // -----------------
 
 const userSchema = new Schema({
+  avatar:String, bio:String,
   email: {
     type: String,
     required: true,

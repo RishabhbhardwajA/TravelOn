@@ -1,0 +1,31 @@
+<% layout('/layout/boilerplate') %>
+<main class="tr-page">
+  <h1><%= board.name %></h1>
+  <% if(invitation){ %>
+    <form method="post" class="tr-panel"><p>Members can see your username, votes and comments.</p><button class="tr-button">Join board</button></form>
+  <% }else{ const owner=String(board.owner)===currUser.id; %>
+    <p><%= board.members.map(m=>m.username).join(' · ') %></p>
+    <div class="tr-actions">
+      <% if(owner){ %><button class="tr-button" data-copy="/travel/invite/<%= board.invite %>">Copy invitation link</button><% } %>
+      <a class="tr-button" href="/listings">Explore stays</a>
+      <label>Travelers <input type="number" id="split" min="1" max="50" value="<%= board.members.length %>"></label>
+    </div>
+    <% if(!board.stays.length){ %><p>Open a stay and select Add to board to save it here.</p><% } %>
+    <div class="tr-columns"><% for(const s of board.stays){const votes=board.votes.filter(v=>String(v.stay)===s.id); %>
+      <article class="tr-panel">
+        <a href="/listings/<%= s.id %>"><img class="tr-cover" src="<%= s.image.url %>" alt=""><h3><%= s.title %></h3></a>
+        <p>₹<%= s.price %> / night · <b data-split="<%= s.price %>"></b> per person before fees</p>
+        <form class="tr-actions" data-post="/travel/board/<%= board.id %>">
+          <input type="hidden" name="stay" value="<%= s.id %>">
+          <button class="tr-button" name="action" value="vote"><%= votes.some(v=>String(v.user)===currUser.id)?'Undo vote':'Vote' %> · <%= votes.length %></button>
+          <% if(owner){ %><button class="tr-button" name="action" value="remove">Remove</button><% } %>
+        </form>
+        <% for(const note of board.notes.filter(n=>String(n.stay)===s.id)){ %><p><b><%= note.user?.username %></b> <%= note.text %></p><% } %>
+        <form class="tr-actions" data-post="/travel/board/<%= board.id %>">
+          <input type="hidden" name="stay" value="<%= s.id %>"><input type="hidden" name="action" value="comment">
+          <input name="text" maxlength="500" placeholder="Share a thought" required><button class="tr-button">Comment</button>
+        </form>
+      </article>
+    <% } %></div>
+  <% } %>
+</main>

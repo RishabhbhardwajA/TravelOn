@@ -66,10 +66,10 @@
 
                 <!-- Image Upload -->
                 <div class="form-group">
-                    <label for="image"><i class="fas fa-image"></i> Upload Image</label>
+                    <label for="image"><i class="fas fa-image"></i> Upload photos</label>
                     <div class="file-upload-wrapper">
-                        <input type="file" name="listing[image]" id="image" class="form-control" required
-                            accept="image/*">
+                        <input type="file" multiple name="listing[image]" id="image" class="form-control" required
+                            accept="image/jpeg,image/png,image/webp">
                     </div>
                     <small class="form-hint">JPG, PNG or WebP (max 5MB)</small>
                 </div>
@@ -83,6 +83,7 @@
                 </div>
 
                 <!-- Submit Button -->
+                <%- include('../include/property',{home:{}}) %>
                 <button type="submit" class="submit-btn">
                     <i class="fas fa-plus"></i> Create Listing
                 </button>

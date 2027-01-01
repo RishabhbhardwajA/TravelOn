@@ -1,0 +1,13 @@
+<dialog id="plan" data-owner="<%= currUser.id %>" class="tr-dialog">
+  <button class="tr-close" aria-label="Close">×</button>
+  <h3>Trip planner</h3>
+  <form id="planner">
+    <div class="tr-pair"><label>Destination<input name="place" maxlength="90" required></label>
+    <label>Days<input type="number" name="days" min="1" max="10" value="3" required></label></div>
+    <label>Interests<input name="interest" placeholder="Local food, gardens, museums" maxlength="150" required></label>
+    <button class="tr-button">Generate with AI</button>
+    <p role="status"></p>
+  </form>
+  <label>Daily plan<textarea id="daily" rows="7" placeholder="Write your plan here. Changes save on this device."></textarea></label>
+  <button class="tr-button" data-download>Download plan</button>
+</dialog>
